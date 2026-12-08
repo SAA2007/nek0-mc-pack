@@ -16,7 +16,7 @@ namespace Nek0Updater
 {
     static class Program
     {
-        public const string UpdaterVersion = "1.0.0";
+        public const string UpdaterVersion = "1.0.1";
         public static readonly string[] ManifestUrls = new string[]
         {
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/manifest.json",
@@ -456,7 +456,7 @@ namespace Nek0Updater
             _txtPath.Text = si.Directory;
             if (!string.IsNullOrEmpty(si.LoaderVersion))
             {
-                if (CompareDottedVersion(si.LoaderVersion, "0.18.0") < 0)
+                if (SyncEngine.CompareDottedVersion(si.LoaderVersion, "0.18.0") < 0)
                 {
                     _lblLoaderWarn.ForeColor = Color.Red;
                     _lblLoaderWarn.Text = string.Format("WARNING: Fabric Loader {0} < 0.18.0! Update Loader to 0.20.1 in SKlauncher for Controlify.", si.LoaderVersion);
@@ -619,21 +619,6 @@ namespace Nek0Updater
             }
             return defVal;
         }
-
-        private static int CompareDottedVersion(string a, string b)
-        {
-            string[] pa = a.Split('.');
-            string[] pb = b.Split('.');
-            int n = Math.Max(pa.Length, pb.Length);
-            for (int i = 0; i < n; i++)
-            {
-                int va = 0, vb = 0;
-                if (i < pa.Length) int.TryParse(pa[i], out va);
-                if (i < pb.Length) int.TryParse(pb[i], out vb);
-                if (va != vb) return va < vb ? -1 : 1;
-            }
-            return 0;
-        }
     }
 
     sealed class SyncEngine
@@ -749,6 +734,9 @@ namespace Nek0Updater
             if (!manifest.TryGetValue("updater", out updObj)) return -1;
             Dictionary<string, object> upd = updObj as Dictionary<string, object>;
             if (upd == null) return -1;
+
+            string remoteVer = GetStr(upd, "version");
+            if (!string.IsNullOrEmpty(remoteVer) && CompareDottedVersion(remoteVer, Program.UpdaterVersion) <= 0) return -1;
 
             string remoteSha = GetStr(upd, "sha256").ToLowerInvariant();
             if (string.IsNullOrEmpty(remoteSha)) return -1;
@@ -1157,6 +1145,21 @@ namespace Nek0Updater
                 if (!res.Contains(v.ToString())) res.Add(v.ToString());
             }
             return res;
+        }
+
+        public static int CompareDottedVersion(string a, string b)
+        {
+            string[] pa = (a ?? "").Split('.');
+            string[] pb = (b ?? "").Split('.');
+            int n = Math.Max(pa.Length, pb.Length);
+            for (int i = 0; i < n; i++)
+            {
+                int va = 0, vb = 0;
+                if (i < pa.Length) int.TryParse(pa[i], out va);
+                if (i < pb.Length) int.TryParse(pb[i], out vb);
+                if (va != vb) return va < vb ? -1 : 1;
+            }
+            return 0;
         }
 
         private static string GetStr(Dictionary<string, object> d, string key)

@@ -24,7 +24,7 @@ REPO_SLUG = "SAA2007/nek0-mc-pack"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main"
 JSDELIVR_BASE = f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@main"
 ASSETS_TAG = "pack-assets"
-UPDATER_VERSION = "1.0.0"
+UPDATER_VERSION = "1.0.1"
 UPDATER_TAG = f"updater-v{UPDATER_VERSION}"
 
 

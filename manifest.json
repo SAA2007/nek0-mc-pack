@@ -5,11 +5,11 @@
   "fabric_loader_min": "0.18.0",
   "fabric_loader_recommended": "0.20.1",
   "updater": {
-    "version": "1.0.0",
-    "sha256": "a895b5436e8085c57b792a91abb4b6364095eeef07ae3cda54b335df81f5bcca",
+    "version": "1.0.1",
+    "sha256": "9087761bdee3d10320ff4c60472c4555ae2ebaa24182dc351f25121c92801fa1",
     "size": 35840,
     "urls": [
-      "https://github.com/SAA2007/nek0-mc-pack/releases/download/updater-v1.0.0/nek0-updater.exe",
+      "https://github.com/SAA2007/nek0-mc-pack/releases/download/updater-v1.0.1/nek0-updater.exe",
       "https://github.com/SAA2007/nek0-mc-pack/releases/latest/download/nek0-updater.exe"
     ]
   },
