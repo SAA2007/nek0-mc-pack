@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "f06_host": "10.42.0.1",
+  "f06_port": 25565,
+  "uni_host": "10.1.186.53",
+  "uni_port": 25565,
+  "proxy_host": "mcgraw-necessary.tun.ply.gg",
+  "proxy_port": 25565,
+  "voicechat_host": "mcgraw-rated.tun.ply.gg:43134",
+  "transports": [
+    {
+      "id": "f06",
+      "label": "F-06 Wi-Fi Direct",
+      "host": "10.42.0.1",
+      "port": 25565
+    },
+    {
+      "id": "uni",
+      "label": "Uni Direct (Campus LAN)",
+      "host": "10.1.186.53",
+      "port": 25565
+    },
+    {
+      "id": "playit",
+      "label": "Outside Uni (Proxy)",
+      "host": "mcgraw-necessary.tun.ply.gg",
+      "port": 25565
+    }
+  ]
+}

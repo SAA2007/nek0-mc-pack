@@ -1,0 +1,6 @@
+dist/
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+rcon_secret.txt

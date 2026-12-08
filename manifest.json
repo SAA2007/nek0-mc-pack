@@ -1,0 +1,755 @@
+{
+  "schema_version": 1,
+  "pack_version": "2026.12.08-1",
+  "minecraft": "1.21.1",
+  "fabric_loader_min": "0.18.0",
+  "fabric_loader_recommended": "0.20.1",
+  "updater": {
+    "version": "1.0.0",
+    "sha256": "5ece01690cd7dc550d7ffae0c9d018d45b40658e5c28a461a0c942313118626b",
+    "size": 35328,
+    "urls": [
+      "https://github.com/SAA2007/nek0-mc-pack/releases/download/updater-v1.0.0/nek0-updater.exe",
+      "https://github.com/SAA2007/nek0-mc-pack/releases/latest/download/nek0-updater.exe"
+    ]
+  },
+  "profiles": {
+    "friends": {
+      "name": "Friends (i5/i7 Integrated GPU)",
+      "files": [
+        {
+          "path": "mods/fabric-api-0.116.19+1.21.1.jar",
+          "sha256": "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d",
+          "size": 2453994,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/sodium-fabric-0.8.13+mc1.21.1.jar",
+          "sha256": "3d43c14985a4deb19c654aad3393b454cf57e1ebcbba86c4ae6a98dfc60eca2d",
+          "size": 1574609,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/AANobbMI/versions/SMxNOGZ6/sodium-fabric-0.8.13%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/sodium-extra-fabric-0.9.5+mc1.21.1.jar",
+          "sha256": "ca02f490cf28be9077078f5145d39f1415d2e6ba67acc6c037ad49009d10a7b0",
+          "size": 492939,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/PtjYWJkn/versions/CmiqMBZT/sodium-extra-fabric-0.9.5%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/reeses-sodium-options-fabric-2.2.6+mc1.21.1.jar",
+          "sha256": "e7cb49e71bc13b2b7d81d267ac1bd321287c32f5451eb9a86184b1b743be9eb4",
+          "size": 265087,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/Bh37bMuy/versions/Df8j8BZu/reeses-sodium-options-fabric-2.2.6%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/lithium-fabric-0.15.4+mc1.21.1.jar",
+          "sha256": "92329d98c57f5a22091a0adb509fdb1d60113a5602c708b799b13134bad13baa",
+          "size": 797454,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/ferritecore-7.0.3-fabric.jar",
+          "sha256": "98c3ab1d5aab8f14b5d082d3f1a467727fd335f02d124555c94339761c4c18f2",
+          "size": 123450,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/entityculling-fabric-1.12.2-mc1.21.1.jar",
+          "sha256": "6fb781713b49dfeabad53fdd40c83272bd3b97c42ee22572ed8b97fd0bb6c8d9",
+          "size": 1533920,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/NNAgCjsB/versions/sbniofKw/entityculling-fabric-1.12.2-mc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+          "sha256": "9c391f0864caf9083cac98e44b1ab6235e45fbf340efda5ba75e0a21929d05d5",
+          "size": 342235,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/modernfix-fabric-5.25.1+mc1.21.1.jar",
+          "sha256": "3ce5a9ce75066961b7fa5382692bb1387cc3536cc984b064ab7d70b97f3c674c",
+          "size": 471258,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/nmDcB62a/versions/NnNX8LBn/modernfix-fabric-5.25.1%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/moreculling-fabric-1.21.1-1.0.11.jar",
+          "sha256": "a011424fffad3780b7f7480697f8c81aa513a7622d202ea95d852de3efdb06bc",
+          "size": 333742,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/51shyZVL/versions/zze1l7gB/moreculling-fabric-1.21.1-1.0.11.jar"
+          ]
+        },
+        {
+          "path": "mods/cloth-config-15.0.140-fabric.jar",
+          "sha256": "33894e95da3af59014b39d126586d5241e07ea39f8618763e30dab637405f95f",
+          "size": 1157166,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/9s6osm5g/versions/HpMb5wGb/cloth-config-15.0.140-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/placeholder-api-2.4.2+1.21.jar",
+          "sha256": "c0187ee299527ac7a3e0b1e83601dcdc0de631e286fe41e6be1a75958ea8e443",
+          "size": 232325,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar"
+          ]
+        },
+        {
+          "path": "mods/modmenu-11.0.5.jar",
+          "sha256": "afa55fe4e7c48560126dbe654fa9647f141bc6ffd3ce35525b65dd65d88251b5",
+          "size": 975846,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar"
+          ]
+        },
+        {
+          "path": "mods/voicechat-fabric-1.21.1-2.6.27.jar",
+          "sha256": "bae2c4fa9f7764abac621ee70e1099bd39b7316cbc636280d188045b07f17ab1",
+          "size": 5389006,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/9eGKb6K1/versions/dyhq1XyO/voicechat-fabric-1.21.1-2.6.27.jar"
+          ]
+        },
+        {
+          "path": "mods/xaerominimap-fabric-1.21.1-26.6.0.jar",
+          "sha256": "86bdc4282a73ed55e6a4903a7ba65940a6aed20404f7ab7c96f8d94078accd1b",
+          "size": 2234556,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/1bokaNcj/versions/W4dcLcUs/xaerominimap-fabric-1.21.1-26.6.0.jar"
+          ]
+        },
+        {
+          "path": "mods/xaeroworldmap-fabric-1.21.1-1.47.0.jar",
+          "sha256": "3e8211e02681f8bc17e1a066b3fcffddfa969cff03f48a5400016f587ba5f8f2",
+          "size": 1456162,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/NcUtCpym/versions/XIR7GzC3/xaeroworldmap-fabric-1.21.1-1.47.0.jar"
+          ]
+        },
+        {
+          "path": "mods/appleskin-fabric-mc1.21-3.0.6.jar",
+          "sha256": "9a19cec1294b1bc708392a08e6926dcb85d7378ec5ad909a4b6fcb8bc3bfeaa2",
+          "size": 1082585,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar"
+          ]
+        },
+        {
+          "path": "mods/Jade-1.21.1-Fabric-15.10.6.jar",
+          "sha256": "fb834cc77804a6f509690c54b4af56305ce7a7f3171f8616310710f0af1f673a",
+          "size": 740746,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/nvQzSEkH/versions/adpNvTZS/Jade-1.21.1-Fabric-15.10.6.jar"
+          ]
+        },
+        {
+          "path": "mods/MouseTweaks-fabric-mc1.21-2.26.jar",
+          "sha256": "3e9fa4800fafef616fbf1545d62f5898f55c83fbd4126ce2b48b5e0077243fc0",
+          "size": 75984,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ylmBQ38A/MouseTweaks-fabric-mc1.21-2.26.jar"
+          ]
+        },
+        {
+          "path": "mods/jei-1.21.1-fabric-19.76.1.484.jar",
+          "sha256": "5d39ca877a54e5dc647faa8482bdd4270fc6de3038a71e46f6ca71ff3cebacff",
+          "size": 7141160,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/u6dRKJwZ/versions/VCxABAyw/jei-1.21.1-fabric-19.76.1.484.jar"
+          ]
+        },
+        {
+          "path": "mods/mezz_config-1.21.1-fabric-0.7.1.jar",
+          "sha256": "46a524e3c5bd1bebfd886abfe8b8526e6edd011b123f267b91d892901972d19c",
+          "size": 395153,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/7tEfOcA7/versions/kgMiIa84/mezz_config-1.21.1-fabric-0.7.1.jar"
+          ]
+        },
+        {
+          "path": "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+          "sha256": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b",
+          "size": 8344584,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar"
+          ]
+        },
+        {
+          "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-fabric.jar",
+          "sha256": "6ab420b7d1326fc9851b96a8967504bd644da421ed6438ceb9a9d9c993a408b1",
+          "size": 1131265,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/1eAoo2KR/versions/o3cDn8Vp/yet_another_config_lib_v3-3.8.2%2B1.21.1-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/zoomify-2.15.2+1.21.1.jar",
+          "sha256": "6c317987df28922e227ab3ac4e39090460d99b965bcb9c8da8f9a4493b705d00",
+          "size": 872937,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/w7ThoJFB/versions/6jrMC48Z/zoomify-2.15.2%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/shulkerboxtooltip-fabric-5.1.9+1.21.1.jar",
+          "sha256": "5f9235d61d8c6e226e7caf21c2ca1b900964a7c79f713d153fb1f5e76c9051c4",
+          "size": 379091,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/2M01OLQq/versions/NSrItCES/shulkerboxtooltip-fabric-5.1.9%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/controlify-3.0.1+lts+1.21.1-fabric.jar",
+          "sha256": "366b4345f2ec1c927a1180d49a750598afbefd5ee3d7686140f3d1927c3e0fbd",
+          "size": 8016102,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/DOUdJVEm/versions/y9bu5RxH/controlify-3.0.1%2Blts%2B1.21.1-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/yosbr-0.1.2.jar",
+          "sha256": "db4c744fd71f5617639cb0fdff72378b08d2852004f4045c62090de1bf53afcb",
+          "size": 17373,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/WwbubTsV/versions/KMOzdYko/yosbr-0.1.2.jar"
+          ]
+        },
+        {
+          "path": "mods/Controlling-fabric-1.21.1-19.0.7.jar",
+          "sha256": "152fae24e4a1fccf11f27c2feddba113a81592f24f016736b5fbecf63fd69ad4",
+          "size": 83680,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/xv94TkTM/versions/MlF11VHz/Controlling-fabric-1.21.1-19.0.7.jar"
+          ]
+        },
+        {
+          "path": "mods/Searchables-fabric-1.21.1-1.0.2.jar",
+          "sha256": "0b58a40a41db4a4af4ef84475b0ea330be3b18fdcac2eca68ede46d9f4df3d76",
+          "size": 79531,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/fuuu3xnx/versions/tRdr8Bg3/Searchables-fabric-1.21.1-1.0.2.jar"
+          ]
+        },
+        {
+          "path": "mods/keybind_fix-1.0.2.jar",
+          "sha256": "b7041744c85b8db9b27ebdc807a72b3e657a8efef99aec1c388ae26d9dd8d9ce",
+          "size": 16082,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/U1hgptta/versions/jDPZLqkE/keybind_fix-1.0.2.jar"
+          ]
+        },
+        {
+          "path": "config/sodium-extra-options.json",
+          "sha256": "d47a9bdc98bbc41b7a2606d54c7fcce456908be365e186061bc274991f142d8b",
+          "size": 2261,
+          "mode": "once",
+          "urls": [
+            "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/sodium-extra-options.json",
+            "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/sodium-extra-options.json"
+          ],
+          "config_id": "sodium-extra-fps-v1"
+        },
+        {
+          "path": "config/yosbr/options.txt",
+          "sha256": "50918d66c7717a5624056556d4cebf3f389f36969d0d27634c0c948ed4e281ff",
+          "size": 948,
+          "mode": "if_missing",
+          "urls": [
+            "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/friends/yosbr-options.txt",
+            "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/friends/yosbr-options.txt"
+          ]
+        }
+      ]
+    },
+    "rtx": {
+      "name": "Special RTX (Shaders + Distant Horizons)",
+      "files": [
+        {
+          "path": "mods/fabric-api-0.116.19+1.21.1.jar",
+          "sha256": "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d",
+          "size": 2453994,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/sodium-fabric-0.8.13+mc1.21.1.jar",
+          "sha256": "3d43c14985a4deb19c654aad3393b454cf57e1ebcbba86c4ae6a98dfc60eca2d",
+          "size": 1574609,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/AANobbMI/versions/SMxNOGZ6/sodium-fabric-0.8.13%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/sodium-extra-fabric-0.9.5+mc1.21.1.jar",
+          "sha256": "ca02f490cf28be9077078f5145d39f1415d2e6ba67acc6c037ad49009d10a7b0",
+          "size": 492939,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/PtjYWJkn/versions/CmiqMBZT/sodium-extra-fabric-0.9.5%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/reeses-sodium-options-fabric-2.2.6+mc1.21.1.jar",
+          "sha256": "e7cb49e71bc13b2b7d81d267ac1bd321287c32f5451eb9a86184b1b743be9eb4",
+          "size": 265087,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/Bh37bMuy/versions/Df8j8BZu/reeses-sodium-options-fabric-2.2.6%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/lithium-fabric-0.15.4+mc1.21.1.jar",
+          "sha256": "92329d98c57f5a22091a0adb509fdb1d60113a5602c708b799b13134bad13baa",
+          "size": 797454,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/ferritecore-7.0.3-fabric.jar",
+          "sha256": "98c3ab1d5aab8f14b5d082d3f1a467727fd335f02d124555c94339761c4c18f2",
+          "size": 123450,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/entityculling-fabric-1.12.2-mc1.21.1.jar",
+          "sha256": "6fb781713b49dfeabad53fdd40c83272bd3b97c42ee22572ed8b97fd0bb6c8d9",
+          "size": 1533920,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/NNAgCjsB/versions/sbniofKw/entityculling-fabric-1.12.2-mc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+          "sha256": "9c391f0864caf9083cac98e44b1ab6235e45fbf340efda5ba75e0a21929d05d5",
+          "size": 342235,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/modernfix-fabric-5.25.1+mc1.21.1.jar",
+          "sha256": "3ce5a9ce75066961b7fa5382692bb1387cc3536cc984b064ab7d70b97f3c674c",
+          "size": 471258,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/nmDcB62a/versions/NnNX8LBn/modernfix-fabric-5.25.1%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/moreculling-fabric-1.21.1-1.0.11.jar",
+          "sha256": "a011424fffad3780b7f7480697f8c81aa513a7622d202ea95d852de3efdb06bc",
+          "size": 333742,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/51shyZVL/versions/zze1l7gB/moreculling-fabric-1.21.1-1.0.11.jar"
+          ]
+        },
+        {
+          "path": "mods/cloth-config-15.0.140-fabric.jar",
+          "sha256": "33894e95da3af59014b39d126586d5241e07ea39f8618763e30dab637405f95f",
+          "size": 1157166,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/9s6osm5g/versions/HpMb5wGb/cloth-config-15.0.140-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/placeholder-api-2.4.2+1.21.jar",
+          "sha256": "c0187ee299527ac7a3e0b1e83601dcdc0de631e286fe41e6be1a75958ea8e443",
+          "size": 232325,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar"
+          ]
+        },
+        {
+          "path": "mods/modmenu-11.0.5.jar",
+          "sha256": "afa55fe4e7c48560126dbe654fa9647f141bc6ffd3ce35525b65dd65d88251b5",
+          "size": 975846,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar"
+          ]
+        },
+        {
+          "path": "mods/voicechat-fabric-1.21.1-2.6.27.jar",
+          "sha256": "bae2c4fa9f7764abac621ee70e1099bd39b7316cbc636280d188045b07f17ab1",
+          "size": 5389006,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/9eGKb6K1/versions/dyhq1XyO/voicechat-fabric-1.21.1-2.6.27.jar"
+          ]
+        },
+        {
+          "path": "mods/xaerominimap-fabric-1.21.1-26.6.0.jar",
+          "sha256": "86bdc4282a73ed55e6a4903a7ba65940a6aed20404f7ab7c96f8d94078accd1b",
+          "size": 2234556,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/1bokaNcj/versions/W4dcLcUs/xaerominimap-fabric-1.21.1-26.6.0.jar"
+          ]
+        },
+        {
+          "path": "mods/xaeroworldmap-fabric-1.21.1-1.47.0.jar",
+          "sha256": "3e8211e02681f8bc17e1a066b3fcffddfa969cff03f48a5400016f587ba5f8f2",
+          "size": 1456162,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/NcUtCpym/versions/XIR7GzC3/xaeroworldmap-fabric-1.21.1-1.47.0.jar"
+          ]
+        },
+        {
+          "path": "mods/appleskin-fabric-mc1.21-3.0.6.jar",
+          "sha256": "9a19cec1294b1bc708392a08e6926dcb85d7378ec5ad909a4b6fcb8bc3bfeaa2",
+          "size": 1082585,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar"
+          ]
+        },
+        {
+          "path": "mods/Jade-1.21.1-Fabric-15.10.6.jar",
+          "sha256": "fb834cc77804a6f509690c54b4af56305ce7a7f3171f8616310710f0af1f673a",
+          "size": 740746,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/nvQzSEkH/versions/adpNvTZS/Jade-1.21.1-Fabric-15.10.6.jar"
+          ]
+        },
+        {
+          "path": "mods/MouseTweaks-fabric-mc1.21-2.26.jar",
+          "sha256": "3e9fa4800fafef616fbf1545d62f5898f55c83fbd4126ce2b48b5e0077243fc0",
+          "size": 75984,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ylmBQ38A/MouseTweaks-fabric-mc1.21-2.26.jar"
+          ]
+        },
+        {
+          "path": "mods/jei-1.21.1-fabric-19.76.1.484.jar",
+          "sha256": "5d39ca877a54e5dc647faa8482bdd4270fc6de3038a71e46f6ca71ff3cebacff",
+          "size": 7141160,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/u6dRKJwZ/versions/VCxABAyw/jei-1.21.1-fabric-19.76.1.484.jar"
+          ]
+        },
+        {
+          "path": "mods/mezz_config-1.21.1-fabric-0.7.1.jar",
+          "sha256": "46a524e3c5bd1bebfd886abfe8b8526e6edd011b123f267b91d892901972d19c",
+          "size": 395153,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/7tEfOcA7/versions/kgMiIa84/mezz_config-1.21.1-fabric-0.7.1.jar"
+          ]
+        },
+        {
+          "path": "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+          "sha256": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b",
+          "size": 8344584,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar"
+          ]
+        },
+        {
+          "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-fabric.jar",
+          "sha256": "6ab420b7d1326fc9851b96a8967504bd644da421ed6438ceb9a9d9c993a408b1",
+          "size": 1131265,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/1eAoo2KR/versions/o3cDn8Vp/yet_another_config_lib_v3-3.8.2%2B1.21.1-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/zoomify-2.15.2+1.21.1.jar",
+          "sha256": "6c317987df28922e227ab3ac4e39090460d99b965bcb9c8da8f9a4493b705d00",
+          "size": 872937,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/w7ThoJFB/versions/6jrMC48Z/zoomify-2.15.2%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/shulkerboxtooltip-fabric-5.1.9+1.21.1.jar",
+          "sha256": "5f9235d61d8c6e226e7caf21c2ca1b900964a7c79f713d153fb1f5e76c9051c4",
+          "size": 379091,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/2M01OLQq/versions/NSrItCES/shulkerboxtooltip-fabric-5.1.9%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/controlify-3.0.1+lts+1.21.1-fabric.jar",
+          "sha256": "366b4345f2ec1c927a1180d49a750598afbefd5ee3d7686140f3d1927c3e0fbd",
+          "size": 8016102,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/DOUdJVEm/versions/y9bu5RxH/controlify-3.0.1%2Blts%2B1.21.1-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/yosbr-0.1.2.jar",
+          "sha256": "db4c744fd71f5617639cb0fdff72378b08d2852004f4045c62090de1bf53afcb",
+          "size": 17373,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/WwbubTsV/versions/KMOzdYko/yosbr-0.1.2.jar"
+          ]
+        },
+        {
+          "path": "mods/Controlling-fabric-1.21.1-19.0.7.jar",
+          "sha256": "152fae24e4a1fccf11f27c2feddba113a81592f24f016736b5fbecf63fd69ad4",
+          "size": 83680,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/xv94TkTM/versions/MlF11VHz/Controlling-fabric-1.21.1-19.0.7.jar"
+          ]
+        },
+        {
+          "path": "mods/Searchables-fabric-1.21.1-1.0.2.jar",
+          "sha256": "0b58a40a41db4a4af4ef84475b0ea330be3b18fdcac2eca68ede46d9f4df3d76",
+          "size": 79531,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/fuuu3xnx/versions/tRdr8Bg3/Searchables-fabric-1.21.1-1.0.2.jar"
+          ]
+        },
+        {
+          "path": "mods/keybind_fix-1.0.2.jar",
+          "sha256": "b7041744c85b8db9b27ebdc807a72b3e657a8efef99aec1c388ae26d9dd8d9ce",
+          "size": 16082,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/U1hgptta/versions/jDPZLqkE/keybind_fix-1.0.2.jar"
+          ]
+        },
+        {
+          "path": "mods/iris-fabric-1.8.14-beta.1+mc1.21.1.jar",
+          "sha256": "0ceb694040b4628bf3fa02286cfe5f0db833195669ab07f8caa4001359763eff",
+          "size": 2791343,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/YL57xq9U/versions/bAo1Qhte/iris-fabric-1.8.14-beta.1%2Bmc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/DistantHorizons-3.4.0-1.21.1-fabric-neoforge.jar",
+          "sha256": "f7fb18da888cd0cdb7130f7e654a6544ef35f788ccf2279f2cbc280d82596730",
+          "size": 31246038,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/uCdwusMi/versions/NDESCE0g/DistantHorizons-3.4.0-1.21.1-fabric-neoforge.jar"
+          ]
+        },
+        {
+          "path": "mods/sound-physics-remastered-fabric-1.21.1-1.5.2.jar",
+          "sha256": "ace731943db3a02c375e401d18bab3756be4582015066643db9b4a9dead87fbb",
+          "size": 205305,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/qyVF9oeo/versions/BYhL3BDk/sound-physics-remastered-fabric-1.21.1-1.5.2.jar"
+          ]
+        },
+        {
+          "path": "mods/PresenceFootsteps-1.11.2+1.21.jar",
+          "sha256": "0108e0df22f395bed4053b20d05663f98ea89db760c0cf0b7fb2d0edecb5af49",
+          "size": 5694024,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/rcTfTZr3/versions/CrvsDgLW/PresenceFootsteps-1.11.2%2B1.21.jar"
+          ]
+        },
+        {
+          "path": "mods/lambdynamiclights-4.8.11+1.21.1.jar",
+          "sha256": "913b0358b1031828f1e060ea0ee361232dc2a1c82464f488a0a920739ce7c763",
+          "size": 2023375,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/yBW8D80W/versions/ksaGCvSu/lambdynamiclights-4.8.11%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/skinlayers3d-fabric-1.11.4-mc1.21.1.jar",
+          "sha256": "af04f7c2d59aa72ff8c872a348b0e0eef65d25e1ae73bfe2abac0732a6709814",
+          "size": 1914438,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/zV5r3pPn/versions/U5tvqtlF/skinlayers3d-fabric-1.11.4-mc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/notenoughanimations-fabric-1.12.7-mc1.21.1.jar",
+          "sha256": "bb80a203642110f110188cca5de0700a04c9004238b58594f3b43394283180c5",
+          "size": 1876209,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/MPCX6s5C/versions/pPdRjl6T/notenoughanimations-fabric-1.12.7-mc1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/eating-animation-1.21+1.9.72.jar",
+          "sha256": "0290d5c286dc10bf5d402ed7a28f17af5a06973d6a69ae73c6dcaceae79e5456",
+          "size": 1060520,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/rUgZvGzi/versions/KWZCioh0/eating-animation-1.21%2B1.9.72.jar"
+          ]
+        },
+        {
+          "path": "mods/fallingleaves-1.17.1+1.21.1.jar",
+          "sha256": "67e2071d6c25e2638573e6ee91a146b77e38d77edddbb26f45006ab878ebca77",
+          "size": 170056,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/WhbRG4iK/versions/Y0zS16Bk/fallingleaves-1.17.1%2B1.21.1.jar"
+          ]
+        },
+        {
+          "path": "mods/visuality-0.7.7+1.21.jar",
+          "sha256": "c10fe78103b659259161330be2f6f2123dedf5f2f00cd243225a88d5ffa8c372",
+          "size": 79452,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/rI0hvYcd/versions/dhKbgdIb/visuality-0.7.7%2B1.21.jar"
+          ]
+        },
+        {
+          "path": "mods/entity_model_features-3.3.15-1.21-fabric.jar",
+          "sha256": "432c42e1decd85bc9f2ab8b2877992e6cb642b31f9f74025dea72c23608fac95",
+          "size": 664558,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/4I1XuqiY/versions/bkfKyHa9/entity_model_features-3.3.15-1.21-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/entity_texture_features-7.2.8-1.21-fabric.jar",
+          "sha256": "2e51816a41351c2eaaa62bb0b0bc7298f2fc28bb026c2e6dd9e419a5cfd9953e",
+          "size": 811242,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/BVzZfTc1/versions/iC7wxIMr/entity_texture_features-7.2.8-1.21-fabric.jar"
+          ]
+        },
+        {
+          "path": "mods/BetterF3-11.0.3-Fabric-1.21.1.jar",
+          "sha256": "e0e4bb25fbe23b16b7574474ee9fde5cdc9757d05885bc43978f4ea5e8e258ad",
+          "size": 1810710,
+          "mode": "sync",
+          "urls": [
+            "https://cdn.modrinth.com/data/8shC1gFX/versions/phATjGhF/BetterF3-11.0.3-Fabric-1.21.1.jar"
+          ]
+        },
+        {
+          "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+          "sha256": "f41db92acc585fe9ffe0cc124d6ecaea27cef9ded91129ebc2a8e60226947b2c",
+          "size": 1791406,
+          "mode": "sync",
+          "urls": [
+            "https://github.com/SAA2007/nek0-mc-pack/releases/download/pack-assets/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip"
+          ]
+        },
+        {
+          "path": "shaderpacks/ComplementaryUnbound_r5.10.1.zip",
+          "sha256": "1e0f191d15966f70f5369217a61230b2d6b13975921503ff6dd1cd9f7d2759c4",
+          "size": 567670,
+          "mode": "sync",
+          "urls": [
+            "https://github.com/SAA2007/nek0-mc-pack/releases/download/pack-assets/ComplementaryUnbound_r5.10.1.zip"
+          ]
+        },
+        {
+          "path": "config/sodium-extra-options.json",
+          "sha256": "d47a9bdc98bbc41b7a2606d54c7fcce456908be365e186061bc274991f142d8b",
+          "size": 2261,
+          "mode": "once",
+          "urls": [
+            "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/sodium-extra-options.json",
+            "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/sodium-extra-options.json"
+          ],
+          "config_id": "sodium-extra-fps-v1"
+        },
+        {
+          "path": "config/yosbr/options.txt",
+          "sha256": "4d7b22212b2f729b13c339e3f2a22085214fd6eabf861fb571a75e410d105f83",
+          "size": 1258,
+          "mode": "if_missing",
+          "urls": [
+            "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/rtx/yosbr-options.txt",
+            "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/rtx/yosbr-options.txt"
+          ]
+        },
+        {
+          "path": "config/yosbr/config/iris.properties",
+          "sha256": "437466fa4639c7004b0a4640cd479a2d5dcb46694542f715c2d7e3a6d0524c4e",
+          "size": 75,
+          "mode": "if_missing",
+          "urls": [
+            "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/rtx/iris.properties",
+            "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/rtx/iris.properties"
+          ]
+        }
+      ]
+    }
+  }
+}
