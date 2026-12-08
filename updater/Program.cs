@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -401,7 +402,7 @@ namespace Nek0Updater
                 {
                     JavaScriptSerializer ser = new JavaScriptSerializer();
                     Dictionary<string, object> root = ser.Deserialize<Dictionary<string, object>>(File.ReadAllText(skJsonPath, Encoding.UTF8));
-                    object[] arr = root["instances"] as object[];
+                    IList arr = root.ContainsKey("instances") ? (root["instances"] as IList) : null;
                     if (arr != null)
                     {
                         foreach (object item in arr)
@@ -699,7 +700,7 @@ namespace Nek0Updater
 
             string raw = File.ReadAllText(skPath, Encoding.UTF8);
             Dictionary<string, object> root = _json.Deserialize<Dictionary<string, object>>(raw);
-            object[] arr = root["instances"] as object[];
+            IList arr = root.ContainsKey("instances") ? (root["instances"] as IList) : null;
             if (arr == null) return "instances.json had no instances array.";
 
             string normInst = Path.GetFullPath(instDir).TrimEnd('\\', '/');
@@ -802,7 +803,7 @@ namespace Nek0Updater
                 throw new InvalidOperationException("Unknown profile: " + profile);
             }
             Dictionary<string, object> profObj = profiles[profile] as Dictionary<string, object>;
-            object[] filesArr = profObj["files"] as object[];
+            IList filesArr = (profObj != null && profObj.ContainsKey("files")) ? (profObj["files"] as IList) : null;
             if (filesArr == null) throw new InvalidOperationException("Empty files list for profile " + profile);
 
             string statePath = Path.Combine(instDir, "nek0-state.json");
@@ -813,7 +814,7 @@ namespace Nek0Updater
             List<string> newTracked = new List<string>();
             HashSet<string> syncSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            int total = filesArr.Length;
+            int total = filesArr.Count;
             int idx = 0;
             int downloaded = 0;
             foreach (object item in filesArr)
@@ -1121,9 +1122,9 @@ namespace Nek0Updater
         {
             List<string> res = new List<string>();
             object v;
-            if (parent.TryGetValue(key, out v) && v is object[])
+            if (parent.TryGetValue(key, out v) && v is IList)
             {
-                foreach (object o in (object[])v)
+                foreach (object o in (IList)v)
                 {
                     if (o != null) res.Add(o.ToString());
                 }
@@ -1144,9 +1145,9 @@ namespace Nek0Updater
         {
             List<string> res = new List<string>();
             object v;
-            if (d.TryGetValue("urls", out v) && v is object[])
+            if (d.TryGetValue("urls", out v) && v is IList)
             {
-                foreach (object o in (object[])v)
+                foreach (object o in (IList)v)
                 {
                     if (o != null && !string.IsNullOrEmpty(o.ToString())) res.Add(o.ToString());
                 }
