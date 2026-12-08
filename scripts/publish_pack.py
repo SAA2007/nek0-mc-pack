@@ -111,19 +111,18 @@ def write_managed_configs() -> dict[str, Path]:
     (cfg_root / "rtx").mkdir(parents=True, exist_ok=True)
 
     se_path = cfg_root / "sodium-extra-options.json"
-    se_path.write_text(json.dumps(bm.SODIUM_EXTRA_OPTIONS, indent=2) + "\n", encoding="utf-8")
+    se_path.write_bytes((json.dumps(bm.SODIUM_EXTRA_OPTIONS, indent=2) + "\n").encode("utf-8"))
 
     fr_opts = cfg_root / "friends" / "yosbr-options.txt"
-    fr_opts.write_text("\n".join(bm.COMMON_OPTIONS_LINES) + "\n", encoding="utf-8")
+    fr_opts.write_bytes(("\n".join(bm.COMMON_OPTIONS_LINES) + "\n").encode("utf-8"))
 
     rtx_opts = cfg_root / "rtx" / "yosbr-options.txt"
-    rtx_opts.write_text(
-        "\n".join(bm.COMMON_OPTIONS_LINES + bm.RTX_EXTRA_OPTIONS_LINES) + "\n",
-        encoding="utf-8",
+    rtx_opts.write_bytes(
+        ("\n".join(bm.COMMON_OPTIONS_LINES + bm.RTX_EXTRA_OPTIONS_LINES) + "\n").encode("utf-8")
     )
 
     iris_path = cfg_root / "rtx" / "iris.properties"
-    iris_path.write_text(bm.IRIS_PROPERTIES, encoding="utf-8")
+    iris_path.write_bytes(bm.IRIS_PROPERTIES.replace("\r\n", "\n").encode("utf-8"))
 
     return {
         "sodium_extra": se_path,
@@ -301,8 +300,8 @@ def build_manifest_and_endpoints(uni_ip: str) -> tuple[list[Path], Path]:
         ],
     }
 
-    (PACK_REPO_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    (PACK_REPO_ROOT / "endpoints.json").write_text(json.dumps(endpoints, indent=2) + "\n", encoding="utf-8")
+    (PACK_REPO_ROOT / "manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+    (PACK_REPO_ROOT / "endpoints.json").write_bytes((json.dumps(endpoints, indent=2) + "\n").encode("utf-8"))
 
     # Deduplicate release assets while preserving order
     seen = set()

@@ -289,8 +289,8 @@
         },
         {
           "path": "config/sodium-extra-options.json",
-          "sha256": "d47a9bdc98bbc41b7a2606d54c7fcce456908be365e186061bc274991f142d8b",
-          "size": 2261,
+          "sha256": "16a66ba62fa9373f6c1206a78afcec3245027399d51251aa04fa589d91d24c00",
+          "size": 2177,
           "mode": "once",
           "urls": [
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/sodium-extra-options.json",
@@ -300,8 +300,8 @@
         },
         {
           "path": "config/yosbr/options.txt",
-          "sha256": "50918d66c7717a5624056556d4cebf3f389f36969d0d27634c0c948ed4e281ff",
-          "size": 948,
+          "sha256": "5e40197685c2c24bdd8223b0320d1917fb7e6232a9bbde3abdf488baf3d6d540",
+          "size": 927,
           "mode": "if_missing",
           "urls": [
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/friends/yosbr-options.txt",
@@ -720,8 +720,8 @@
         },
         {
           "path": "config/sodium-extra-options.json",
-          "sha256": "d47a9bdc98bbc41b7a2606d54c7fcce456908be365e186061bc274991f142d8b",
-          "size": 2261,
+          "sha256": "16a66ba62fa9373f6c1206a78afcec3245027399d51251aa04fa589d91d24c00",
+          "size": 2177,
           "mode": "once",
           "urls": [
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/sodium-extra-options.json",
@@ -731,8 +731,8 @@
         },
         {
           "path": "config/yosbr/options.txt",
-          "sha256": "4d7b22212b2f729b13c339e3f2a22085214fd6eabf861fb571a75e410d105f83",
-          "size": 1258,
+          "sha256": "cdd5b169034f4e946151494aac7d7d7a51a1f83c1345b75ab68cd2b1feba049f",
+          "size": 1231,
           "mode": "if_missing",
           "urls": [
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/rtx/yosbr-options.txt",
@@ -741,8 +741,8 @@
         },
         {
           "path": "config/yosbr/config/iris.properties",
-          "sha256": "437466fa4639c7004b0a4640cd479a2d5dcb46694542f715c2d7e3a6d0524c4e",
-          "size": 75,
+          "sha256": "33d70e6febb6a2bcbdc21d1bb991567be19c8fdddff7f5188c1257c37e0009d1",
+          "size": 73,
           "mode": "if_missing",
           "urls": [
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/rtx/iris.properties",
