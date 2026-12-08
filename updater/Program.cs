@@ -16,7 +16,7 @@ namespace Nek0Updater
 {
     static class Program
     {
-        public const string UpdaterVersion = "1.0.1";
+        public const string UpdaterVersion = "1.0.2";
         public static readonly string[] ManifestUrls = new string[]
         {
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/manifest.json",
@@ -33,6 +33,7 @@ namespace Nek0Updater
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288;
             ServicePointManager.DefaultConnectionLimit = 8;
+            ServicePointManager.Expect100Continue = false;
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -1011,16 +1012,20 @@ namespace Nek0Updater
             Exception last = null;
             foreach (string u in urls)
             {
-                try
+                for (int attempt = 1; attempt <= 3; attempt++)
                 {
-                    using (WebClient wc = CreateWebClient())
+                    try
                     {
-                        return wc.DownloadString(u);
+                        using (WebClient wc = CreateWebClient())
+                        {
+                            return wc.DownloadString(u);
+                        }
                     }
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
+                    catch (Exception ex)
+                    {
+                        last = ex;
+                        if (attempt < 3) Thread.Sleep(600);
+                    }
                 }
             }
             throw new WebException("All URLs failed: " + (last != null ? last.Message : "unknown"), last);
@@ -1035,29 +1040,33 @@ namespace Nek0Updater
             Exception last = null;
             foreach (string u in urls)
             {
-                try
+                for (int attempt = 1; attempt <= 3; attempt++)
                 {
-                    if (File.Exists(tmp)) File.Delete(tmp);
-                    using (WebClient wc = CreateWebClient())
+                    try
                     {
-                        wc.DownloadFile(u, tmp);
-                    }
-                    if (!string.IsNullOrEmpty(expectedSha))
-                    {
-                        string actual = ComputeSha256(tmp);
-                        if (!string.Equals(actual, expectedSha, StringComparison.OrdinalIgnoreCase))
+                        if (File.Exists(tmp)) File.Delete(tmp);
+                        using (WebClient wc = CreateWebClient())
                         {
-                            throw new InvalidDataException(string.Format("SHA256 mismatch for {0}: expected {1}, got {2}", Path.GetFileName(destPath), expectedSha, actual));
+                            wc.DownloadFile(u, tmp);
                         }
+                        if (!string.IsNullOrEmpty(expectedSha))
+                        {
+                            string actual = ComputeSha256(tmp);
+                            if (!string.Equals(actual, expectedSha, StringComparison.OrdinalIgnoreCase))
+                            {
+                                throw new InvalidDataException(string.Format("SHA256 mismatch for {0}: expected {1}, got {2}", Path.GetFileName(destPath), expectedSha, actual));
+                            }
+                        }
+                        if (File.Exists(destPath)) File.Delete(destPath);
+                        File.Move(tmp, destPath);
+                        return;
                     }
-                    if (File.Exists(destPath)) File.Delete(destPath);
-                    File.Move(tmp, destPath);
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                    try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                    catch (Exception ex)
+                    {
+                        last = ex;
+                        try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                        if (attempt < 3) Thread.Sleep(600);
+                    }
                 }
             }
             throw new IOException("Failed to download " + Path.GetFileName(destPath) + ": " + (last != null ? last.Message : "no URL"), last);
@@ -1187,7 +1196,17 @@ namespace Nek0Updater
         protected override WebRequest GetWebRequest(Uri address)
         {
             WebRequest req = base.GetWebRequest(address);
-            if (req != null) req.Timeout = _timeoutMs;
+            if (req != null)
+            {
+                req.Timeout = _timeoutMs;
+                HttpWebRequest httpReq = req as HttpWebRequest;
+                if (httpReq != null)
+                {
+                    httpReq.KeepAlive = false;
+                    httpReq.ReadWriteTimeout = _timeoutMs;
+                    httpReq.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                }
+            }
             return req;
         }
     }

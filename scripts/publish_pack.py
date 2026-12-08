@@ -24,7 +24,7 @@ REPO_SLUG = "SAA2007/nek0-mc-pack"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main"
 JSDELIVR_BASE = f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@main"
 ASSETS_TAG = "pack-assets"
-UPDATER_VERSION = "1.0.1"
+UPDATER_VERSION = "1.0.2"
 UPDATER_TAG = f"updater-v{UPDATER_VERSION}"
 
 
@@ -61,8 +61,17 @@ def lookup_modrinth_urls(jar_paths: list[Path]) -> dict[str, str]:
         method="POST",
     )
     resolved: dict[str, str] = {}
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    last_err: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            last_err = None
+            break
+        except Exception as exc:
+            last_err = exc
+    if last_err is not None:
+        raise last_err
     for sha1_hex, ver_obj in data.items():
         p = sha1_to_path.get(sha1_hex)
         if not p:
@@ -141,7 +150,28 @@ def build_manifest_and_endpoints(uni_ip: str) -> tuple[list[Path], Path]:
         if not p.is_file():
             raise FileNotFoundError(f"Missing jar in cache: {p}")
 
-    mr_urls = lookup_modrinth_urls(all_jar_paths)
+    mr_urls: dict[str, str] = {}
+    existing_manifest_path = PACK_REPO_ROOT / "manifest.json"
+    sha_to_mr: dict[str, str] = {}
+    if existing_manifest_path.is_file():
+        try:
+            old_m = json.loads(existing_manifest_path.read_text(encoding="utf-8"))
+            for prof in old_m.get("profiles", {}).values():
+                for fe in prof.get("files", []):
+                    u0 = (fe.get("urls") or [""])[0]
+                    if u0.startswith("https://cdn.modrinth.com/") and fe.get("sha256"):
+                        sha_to_mr[fe["sha256"]] = u0
+        except Exception:
+            pass
+    unresolved_paths = []
+    for p in all_jar_paths:
+        s = sha256_file(p)
+        if s in sha_to_mr:
+            mr_urls[p.name] = sha_to_mr[s]
+        else:
+            unresolved_paths.append(p)
+    if unresolved_paths:
+        mr_urls.update(lookup_modrinth_urls(unresolved_paths))
     release_assets: list[Path] = []
 
     def jar_entry(jar_name: str) -> dict:
