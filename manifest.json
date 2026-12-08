@@ -1,15 +1,24 @@
 {
   "schema_version": 1,
-  "pack_version": "2026.12.08-1",
+  "pack_version": "2026.12.08-2",
   "minecraft": "1.21.1",
   "fabric_loader_min": "0.18.0",
   "fabric_loader_recommended": "0.20.1",
-  "updater": {
-    "version": "1.0.2",
-    "sha256": "e289d0fb45c7187fcf500d1d405f3caf7e9c5083c7199ad82b8c43337f096016",
-    "size": 36352,
+  "fabric_version_json": {
+    "id": "fabric-loader-0.20.1-1.21.1",
+    "sha256": "089c0e02b2252ca6c9cb19bb05d58917e17138cbf9f912d8326f4bf937d82a78",
+    "size": 3448,
     "urls": [
-      "https://github.com/SAA2007/nek0-mc-pack/releases/download/updater-v1.0.2/nek0-updater.exe",
+      "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/configs/fabric-loader-0.20.1-1.21.1.json",
+      "https://cdn.jsdelivr.net/gh/SAA2007/nek0-mc-pack@main/configs/fabric-loader-0.20.1-1.21.1.json"
+    ]
+  },
+  "updater": {
+    "version": "2.0.0",
+    "sha256": "b5dcd72564201f1db83bd3b686b5c493d631028508ea9e5efe4ec070c417c558",
+    "size": 43520,
+    "urls": [
+      "https://github.com/SAA2007/nek0-mc-pack/releases/download/updater-v2.0.0/nek0-updater.exe",
       "https://github.com/SAA2007/nek0-mc-pack/releases/latest/download/nek0-updater.exe"
     ]
   },

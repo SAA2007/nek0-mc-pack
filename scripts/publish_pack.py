@@ -9,10 +9,11 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
-PACK_REPO_ROOT = Path(r"C:\Users\SAA\.gemini\antigravity\scratch\nek0-mc-pack")
+PACK_REPO_ROOT = Path(__file__).resolve().parent.parent
 MC_VANILLA_DIR = Path(r"C:\Users\SAA\.gemini\antigravity\scratch\mc-vanilla")
 CACHE_DIR = MC_VANILLA_DIR / "cache"
 SHADERPACKS_DIR = CACHE_DIR / "shaderpacks"
@@ -24,7 +25,7 @@ REPO_SLUG = "SAA2007/nek0-mc-pack"
 RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main"
 JSDELIVR_BASE = f"https://cdn.jsdelivr.net/gh/{REPO_SLUG}@main"
 ASSETS_TAG = "pack-assets"
-UPDATER_VERSION = "1.0.2"
+UPDATER_VERSION = "2.0.0"
 UPDATER_TAG = f"updater-v{UPDATER_VERSION}"
 
 
@@ -257,12 +258,22 @@ def build_manifest_and_endpoints(uni_ip: str) -> tuple[list[Path], Path]:
     if not updater_exe.is_file():
         raise FileNotFoundError(f"Missing compiled updater: {updater_exe}")
 
+    fabric_ver_json = PACK_REPO_ROOT / "configs" / "fabric-loader-0.20.1-1.21.1.json"
+    if not fabric_ver_json.is_file():
+        raise FileNotFoundError(f"Missing Fabric version JSON: {fabric_ver_json}")
+
     manifest = {
         "schema_version": 1,
-        "pack_version": "2026.12.08-1",
+        "pack_version": "2026.12.08-2",
         "minecraft": "1.21.1",
         "fabric_loader_min": "0.18.0",
         "fabric_loader_recommended": "0.20.1",
+        "fabric_version_json": {
+            "id": "fabric-loader-0.20.1-1.21.1",
+            "sha256": sha256_file(fabric_ver_json),
+            "size": fabric_ver_json.stat().st_size,
+            "urls": make_repo_urls("configs/fabric-loader-0.20.1-1.21.1.json"),
+        },
         "updater": {
             "version": UPDATER_VERSION,
             "sha256": sha256_file(updater_exe),
@@ -341,9 +352,20 @@ def publish(assets: list[Path], updater_exe: Path) -> None:
     if st.stdout.strip():
         run_cmd(["git", "commit", "-m", "Update nek0-mc-pack manifest, endpoints, and updater"], cwd=PACK_REPO_ROOT)
 
-    push_res = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=str(PACK_REPO_ROOT))
-    if push_res.returncode != 0:
-        run_cmd(["git", "-c", "http.sslBackend=openssl", "push", "-u", "origin", "main"], cwd=PACK_REPO_ROOT)
+    pushed = False
+    for attempt in range(4):
+        cmd = (
+            ["git", "push", "-u", "origin", "main"]
+            if attempt % 2 == 0
+            else ["git", "-c", "http.sslBackend=openssl", "push", "-u", "origin", "main"]
+        )
+        push_res = subprocess.run(cmd, cwd=str(PACK_REPO_ROOT))
+        if push_res.returncode == 0:
+            pushed = True
+            break
+        time.sleep(2)
+    if not pushed:
+        raise RuntimeError("git push failed after 4 attempts")
 
     # 2. Upload pack-assets and updater release
     if assets:

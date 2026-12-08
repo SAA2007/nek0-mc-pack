@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,6 +7,7 @@ using System.Drawing;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -16,7 +18,7 @@ namespace Nek0Updater
 {
     static class Program
     {
-        public const string UpdaterVersion = "1.0.2";
+        public const string UpdaterVersion = "2.0.0";
         public static readonly string[] ManifestUrls = new string[]
         {
             "https://raw.githubusercontent.com/SAA2007/nek0-mc-pack/main/manifest.json",
@@ -39,19 +41,25 @@ namespace Nek0Updater
             Application.SetCompatibleTextRenderingDefault(false);
 
             bool autoMode = false;
+            bool setupMode = false;
             bool skipSelfUpdate = false;
             bool dryRun = false;
+            bool noLaunch = false;
             string instanceArg = null;
             string profileArg = null;
+            string skDirArg = null;
 
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
                 if (a == "--auto") autoMode = true;
+                else if (a == "--setup") setupMode = true;
                 else if (a == "--skip-self-update") skipSelfUpdate = true;
                 else if (a == "--dry-run") dryRun = true;
+                else if (a == "--no-launch") noLaunch = true;
                 else if (a == "--instance" && i + 1 < args.Length) instanceArg = args[++i];
                 else if (a == "--profile" && i + 1 < args.Length) profileArg = args[++i];
+                else if (a == "--sklauncher-dir" && i + 1 < args.Length) skDirArg = args[++i];
             }
 
             CleanupOldSelfExe();
@@ -64,8 +72,83 @@ namespace Nek0Updater
                 return RunAutoMode(instDir, profileArg, skipSelfUpdate, dryRun, args);
             }
 
-            Application.Run(new MainForm(instanceArg, profileArg, skipSelfUpdate, dryRun));
+            if (setupMode)
+            {
+                return RunSetupMode(skDirArg, instanceArg, profileArg, skipSelfUpdate, dryRun, noLaunch, args);
+            }
+
+            Application.Run(new MainForm(skDirArg, instanceArg, profileArg, skipSelfUpdate, dryRun, noLaunch));
             return 0;
+        }
+
+        static int RunSetupMode(string skDirArg, string instanceArg, string profileArg, bool skipSelfUpdate, bool dryRun, bool noLaunch, string[] origArgs)
+        {
+            AutoForm form = new AutoForm();
+            int resultCode = 0;
+
+            Thread worker = new Thread(delegate()
+            {
+                try
+                {
+                    SyncEngine engine = new SyncEngine(delegate(string msg, int pct)
+                    {
+                        form.UpdateStatus(msg, pct);
+                    }, skDirArg);
+
+                    if (!skipSelfUpdate && !dryRun)
+                    {
+                        int selfUpd = engine.TrySelfUpdate(origArgs);
+                        if (selfUpd >= 0)
+                        {
+                            resultCode = selfUpd;
+                            form.CloseSafe();
+                            return;
+                        }
+                    }
+
+                    string gpuName;
+                    bool hasRtx = HardwareInfo.DetectHasRtxGpu(out gpuName);
+                    int ramGb;
+                    int recMemMb = HardwareInfo.DetectRecommendedMemoryMb(out ramGb);
+                    string profile = string.IsNullOrEmpty(profileArg) ? (hasRtx ? "rtx" : "friends") : profileArg;
+
+                    form.UpdateStatus("Checking SKlauncher & fetching manifest...", 5);
+                    engine.EnsureSklauncherClosed();
+                    Dictionary<string, object> manifest = engine.FetchManifest();
+
+                    string resolvedInstDir;
+                    string targetId = string.IsNullOrEmpty(instanceArg) ? "__CREATE_NEW__" : "";
+                    engine.EnsureSklauncherInstanceAndHook(instanceArg, targetId, recMemMb, manifest, true, out resolvedInstDir);
+                    engine.InstallSelfAndConfig(resolvedInstDir, profile);
+                    engine.SyncInstance(resolvedInstDir, profile, dryRun);
+
+                    if (!noLaunch)
+                    {
+                        form.UpdateStatus("Opening SKlauncher...", 99);
+                        engine.TryLaunchSklauncher();
+                    }
+                    form.UpdateStatus("Setup complete!", 100);
+                    Thread.Sleep(300);
+                }
+                catch (Exception ex)
+                {
+                    resultCode = 1;
+                    try
+                    {
+                        string errLog = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "nek0-setup-error.log");
+                        File.WriteAllText(errLog, ex.ToString());
+                    }
+                    catch { }
+                }
+                finally
+                {
+                    form.CloseSafe();
+                }
+            });
+            worker.IsBackground = true;
+            form.Shown += delegate { worker.Start(); };
+            Application.Run(form);
+            return resultCode;
         }
 
         static void CleanupOldSelfExe()
@@ -201,6 +284,91 @@ namespace Nek0Updater
         }
     }
 
+    static class HardwareInfo
+    {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+        private class MEMORYSTATUSEX
+        {
+            public uint dwLength;
+            public uint dwMemoryLoad;
+            public ulong ullTotalPhys;
+            public ulong ullAvailPhys;
+            public ulong ullTotalPageFile;
+            public ulong ullAvailPageFile;
+            public ulong ullTotalVirtual;
+            public ulong ullAvailVirtual;
+            public ulong ullAvailExtendedVirtual;
+            public MEMORYSTATUSEX()
+            {
+                this.dwLength = (uint)Marshal.SizeOf(typeof(MEMORYSTATUSEX));
+            }
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GlobalMemoryStatusEx([In, Out] MEMORYSTATUSEX lpBuffer);
+
+        public static bool DetectHasRtxGpu(out string gpuName)
+        {
+            gpuName = "Integrated / Non-RTX GPU";
+            string firstOther = null;
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                {
+                    if (key != null)
+                    {
+                        foreach (string sub in key.GetSubKeyNames())
+                        {
+                            try
+                            {
+                                using (RegistryKey sk = key.OpenSubKey(sub))
+                                {
+                                    if (sk == null) continue;
+                                    object descObj = sk.GetValue("DriverDesc");
+                                    if (descObj == null) continue;
+                                    string desc = descObj.ToString().Trim();
+                                    if (string.IsNullOrEmpty(desc)) continue;
+                                    if (desc.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) >= 0)
+                                    {
+                                        gpuName = desc;
+                                        return true;
+                                    }
+                                    if (firstOther == null && desc.IndexOf("Basic Display", StringComparison.OrdinalIgnoreCase) < 0)
+                                    {
+                                        firstOther = desc;
+                                    }
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+                }
+            }
+            catch { }
+            if (firstOther != null) gpuName = firstOther;
+            return false;
+        }
+
+        public static int DetectRecommendedMemoryMb(out int totalRamGb)
+        {
+            totalRamGb = 8;
+            try
+            {
+                MEMORYSTATUSEX mem = new MEMORYSTATUSEX();
+                if (GlobalMemoryStatusEx(mem))
+                {
+                    totalRamGb = (int)Math.Round(mem.ullTotalPhys / (1024.0 * 1024.0 * 1024.0));
+                    if (totalRamGb >= 14) return 8192;
+                    if (totalRamGb >= 10) return 6144;
+                    return 4096;
+                }
+            }
+            catch { }
+            return 4096;
+        }
+    }
+
     sealed class SkInstance
     {
         public string Id;
@@ -220,6 +388,7 @@ namespace Nek0Updater
         private readonly RadioButton _rbFriends;
         private readonly RadioButton _rbRtx;
         private readonly CheckBox _cbHook;
+        private readonly Label _lblHw;
         private readonly Label _lblLoaderWarn;
         private readonly Label _lblPing;
         private readonly ProgressBar _bar;
@@ -227,23 +396,43 @@ namespace Nek0Updater
         private readonly Button _btnInstall;
         private readonly Button _btnPing;
         private readonly List<SkInstance> _instances = new List<SkInstance>();
+        private readonly string _skDirArg;
         private readonly bool _skipSelfUpdate;
         private readonly bool _dryRun;
+        private readonly bool _noLaunch;
+        private readonly int _recMemMb;
         private bool _busy = false;
 
-        public MainForm(string initialInst, string initialProfile, bool skipSelfUpdate, bool dryRun)
+        public MainForm(string skDirArg, string initialInst, string initialProfile, bool skipSelfUpdate, bool dryRun, bool noLaunch)
         {
+            _skDirArg = skDirArg;
             _skipSelfUpdate = skipSelfUpdate;
             _dryRun = dryRun;
+            _noLaunch = noLaunch;
 
-            this.Text = "nek0 Vanilla+ Modpack Installer & Updater v" + Program.UpdaterVersion;
-            this.ClientSize = new Size(640, 520);
+            string gpuName;
+            bool hasRtx = HardwareInfo.DetectHasRtxGpu(out gpuName);
+            int ramGb;
+            _recMemMb = HardwareInfo.DetectRecommendedMemoryMb(out ramGb);
+
+            bool pickRtx = string.IsNullOrEmpty(initialProfile) ? hasRtx : (initialProfile == "rtx");
+
+            this.Text = "nek0 Vanilla+ 1-Click Installer & Updater v" + Program.UpdaterVersion;
+            this.ClientSize = new Size(640, 548);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
             this.Font = new Font("Segoe UI", 9F);
 
-            int y = 14;
+            int y = 12;
+            _lblHw = new Label();
+            _lblHw.Location = new Point(16, y);
+            _lblHw.Size = new Size(608, 20);
+            _lblHw.ForeColor = Color.DarkBlue;
+            _lblHw.Text = string.Format("Detected: {0} | {1} GB RAM (will configure {2} MB + Generational ZGC)", gpuName, ramGb, _recMemMb);
+            this.Controls.Add(_lblHw);
+            y += 24;
+
             Label l1 = new Label();
             l1.Text = "SKlauncher Fabric 1.21.1 Instance:";
             l1.Location = new Point(16, y);
@@ -302,26 +491,26 @@ namespace Nek0Updater
             y += 24;
 
             GroupBox gb = new GroupBox();
-            gb.Text = "Modpack Profile";
+            gb.Text = "Modpack Profile (auto-selected for your GPU)";
             gb.Location = new Point(16, y);
             gb.Size = new Size(608, 72);
             _rbFriends = new RadioButton();
             _rbFriends.Text = "Friends (i5 / i7 Integrated GPU) — 30 FPS + QoL + Controller + Voice Chat mods";
             _rbFriends.Location = new Point(14, 22);
             _rbFriends.Size = new Size(580, 20);
-            _rbFriends.Checked = (initialProfile != "rtx");
+            _rbFriends.Checked = !pickRtx;
             _rbRtx = new RadioButton();
             _rbRtx.Text = "Special RTX (RTX GPU) — 43 mods + Bliss/Complementary Shaders + Distant Horizons";
             _rbRtx.Location = new Point(14, 44);
             _rbRtx.Size = new Size(580, 20);
-            _rbRtx.Checked = (initialProfile == "rtx");
+            _rbRtx.Checked = pickRtx;
             gb.Controls.Add(_rbFriends);
             gb.Controls.Add(_rbRtx);
             this.Controls.Add(gb);
             y += 80;
 
             _cbHook = new CheckBox();
-            _cbHook.Text = "Auto-update every time I click Play in SKlauncher (registers pre-launch hook; close SKlauncher first)";
+            _cbHook.Text = "Auto-update on every Play click (closes SKlauncher briefly, sets RAM/ZGC + hook, reopens SKlauncher)";
             _cbHook.Location = new Point(16, y);
             _cbHook.Size = new Size(608, 22);
             _cbHook.Checked = true;
@@ -329,23 +518,23 @@ namespace Nek0Updater
             y += 28;
 
             _btnInstall = new Button();
-            _btnInstall.Text = "Install / Update Modpack";
+            _btnInstall.Text = "Auto-Setup && Open SKlauncher";
             _btnInstall.Location = new Point(16, y);
-            _btnInstall.Size = new Size(210, 32);
+            _btnInstall.Size = new Size(235, 32);
             _btnInstall.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             _btnInstall.Click += delegate { StartInstall(); };
             this.Controls.Add(_btnInstall);
 
             _btnPing = new Button();
             _btnPing.Text = "Test Server Paths";
-            _btnPing.Location = new Point(236, y);
-            _btnPing.Size = new Size(140, 32);
+            _btnPing.Location = new Point(260, y);
+            _btnPing.Size = new Size(130, 32);
             _btnPing.Click += delegate { RunPingTest(); };
             this.Controls.Add(_btnPing);
 
             _lblPing = new Label();
-            _lblPing.Location = new Point(386, y + 6);
-            _lblPing.Size = new Size(238, 24);
+            _lblPing.Location = new Point(398, y + 6);
+            _lblPing.Size = new Size(226, 24);
             _lblPing.Text = "Click 'Test Server Paths' to check latency.";
             this.Controls.Add(_lblPing);
             y += 40;
@@ -396,9 +585,10 @@ namespace Nek0Updater
         {
             _cmbInstances.Items.Clear();
             _instances.Clear();
+            string skDir = SyncEngine.ResolveSkDir(_skDirArg);
             try
             {
-                string skJsonPath = SyncEngine.GetSkInstancesJsonPath();
+                string skJsonPath = SyncEngine.GetSkInstancesJsonPath(skDir);
                 if (File.Exists(skJsonPath))
                 {
                     JavaScriptSerializer ser = new JavaScriptSerializer();
@@ -434,18 +624,29 @@ namespace Nek0Updater
                 Log("Could not read SKlauncher instances.json: " + ex.Message);
             }
 
+            SkInstance createNew = new SkInstance();
+            createNew.Id = "__CREATE_NEW__";
+            createNew.Name = "nek0 Vanilla+ SMP";
+            createNew.GameType = "fabric";
+            createNew.MinecraftVersion = "1.21.1";
+            createNew.LoaderVersion = "0.20.1";
+            createNew.Directory = Path.Combine(Path.Combine(skDir, "instances"), "nek0-vanilla-plus");
+            _instances.Add(createNew);
+            _cmbInstances.Items.Add("<Create new \"nek0 Vanilla+ SMP\" (Fabric 1.21.1 / 0.20.1) automatically>");
+
             if (!string.IsNullOrEmpty(initialInst))
             {
                 _txtPath.Text = Path.GetFullPath(initialInst);
+                _lblLoaderWarn.ForeColor = Color.DarkGreen;
+                _lblLoaderWarn.Text = "Using specified instance folder.";
             }
-            else if (_cmbInstances.Items.Count > 0)
+            else if (_instances.Count > 1)
             {
                 _cmbInstances.SelectedIndex = 0;
             }
             else
             {
-                _lblLoaderWarn.ForeColor = Color.DarkOrange;
-                _lblLoaderWarn.Text = "No Fabric 1.21.1 instance found in SKlauncher yet. Create one first (Loader 0.20.1), or Browse manually.";
+                _cmbInstances.SelectedIndex = _instances.Count - 1;
             }
         }
 
@@ -455,12 +656,18 @@ namespace Nek0Updater
             if (idx < 0 || idx >= _instances.Count) return;
             SkInstance si = _instances[idx];
             _txtPath.Text = si.Directory;
+            if (si.Id == "__CREATE_NEW__")
+            {
+                _lblLoaderWarn.ForeColor = Color.DarkGreen;
+                _lblLoaderWarn.Text = "Will auto-create Fabric 1.21.1 (Loader 0.20.1) instance + Generational ZGC + hook.";
+                return;
+            }
             if (!string.IsNullOrEmpty(si.LoaderVersion))
             {
                 if (SyncEngine.CompareDottedVersion(si.LoaderVersion, "0.18.0") < 0)
                 {
-                    _lblLoaderWarn.ForeColor = Color.Red;
-                    _lblLoaderWarn.Text = string.Format("WARNING: Fabric Loader {0} < 0.18.0! Update Loader to 0.20.1 in SKlauncher for Controlify.", si.LoaderVersion);
+                    _lblLoaderWarn.ForeColor = Color.DarkOrange;
+                    _lblLoaderWarn.Text = string.Format("Fabric Loader {0} < 0.18.0 — will auto-upgrade to 0.20.1 for Controlify.", si.LoaderVersion);
                 }
                 else
                 {
@@ -520,9 +727,13 @@ namespace Nek0Updater
         {
             if (_busy) return;
             string instDir = _txtPath.Text.Trim();
-            if (string.IsNullOrEmpty(instDir) || !Directory.Exists(instDir))
+            int selIdx = _cmbInstances.SelectedIndex;
+            string selectedId = (selIdx >= 0 && selIdx < _instances.Count) ? _instances[selIdx].Id : "";
+            bool createNewSelected = (selectedId == "__CREATE_NEW__");
+
+            if (string.IsNullOrEmpty(instDir))
             {
-                MessageBox.Show("Please select a valid Minecraft instance folder first.", "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select or browse to an instance folder.", "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             string profile = _rbRtx.Checked ? "rtx" : "friends";
@@ -541,7 +752,7 @@ namespace Nek0Updater
                     {
                         Log(msg);
                         SetProgress(pct);
-                    });
+                    }, _skDirArg);
 
                     if (!_skipSelfUpdate && !_dryRun)
                     {
@@ -554,20 +765,37 @@ namespace Nek0Updater
                         }
                     }
 
-                    engine.InstallSelfAndConfig(instDir, profile);
-                    engine.SyncInstance(instDir, profile, _dryRun);
-
-                    if (registerHook)
+                    bool skWasClosed = false;
+                    if (registerHook || createNewSelected)
                     {
-                        string hookMsg = engine.RegisterSklauncherHook(instDir);
-                        Log(hookMsg);
+                        skWasClosed = engine.EnsureSklauncherClosed();
+                    }
+
+                    Dictionary<string, object> manifest = engine.FetchManifest();
+                    string resolvedInstDir = instDir;
+                    if (registerHook || createNewSelected)
+                    {
+                        string skMsg = engine.EnsureSklauncherInstanceAndHook(instDir, selectedId, _recMemMb, manifest, createNewSelected, out resolvedInstDir);
+                        Log(skMsg);
+                    }
+                    else if (!Directory.Exists(resolvedInstDir))
+                    {
+                        Directory.CreateDirectory(resolvedInstDir);
+                    }
+
+                    engine.InstallSelfAndConfig(resolvedInstDir, profile);
+                    engine.SyncInstance(resolvedInstDir, profile, _dryRun);
+
+                    if (!_noLaunch && (skWasClosed || createNewSelected))
+                    {
+                        if (engine.TryLaunchSklauncher()) Log("Reopened SKlauncher.");
                     }
 
                     SetProgress(100);
-                    Log("DONE! You can now launch Minecraft from SKlauncher.");
+                    Log("DONE! Just click Play on your Fabric 1.21.1 instance in SKlauncher.");
                     this.BeginInvoke(new Action(delegate
                     {
-                        MessageBox.Show("nek0 Vanilla+ is installed and up to date!", "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("nek0 Vanilla+ is set up and ready to play!", "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }));
                 }
                 catch (Exception ex)
@@ -575,7 +803,7 @@ namespace Nek0Updater
                     Log("ERROR: " + ex.ToString());
                     this.BeginInvoke(new Action(delegate
                     {
-                        MessageBox.Show("Update failed:\n" + ex.Message, "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Setup failed:\n" + ex.Message, "nek0 Updater", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }));
                 }
                 finally
@@ -626,11 +854,15 @@ namespace Nek0Updater
     {
         private readonly Action<string, int> _progress;
         private readonly JavaScriptSerializer _json = new JavaScriptSerializer();
+        private readonly string _skDir;
         private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
-        public SyncEngine(Action<string, int> progress)
+        public SyncEngine(Action<string, int> progress) : this(progress, null) { }
+
+        public SyncEngine(Action<string, int> progress, string skDirOverride)
         {
             _progress = progress;
+            _skDir = ResolveSkDir(skDirOverride);
             _json.MaxJsonLength = 32 * 1024 * 1024;
         }
 
@@ -639,10 +871,215 @@ namespace Nek0Updater
             if (_progress != null) _progress(msg, pct);
         }
 
-        public static string GetSkInstancesJsonPath()
+        public static string ResolveSkDir(string overrideDir)
         {
+            if (!string.IsNullOrEmpty(overrideDir)) return Path.GetFullPath(overrideDir);
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            return Path.Combine(Path.Combine(appData, ".sklauncher"), "instances.json");
+            return Path.Combine(appData, ".sklauncher");
+        }
+
+        public static string GetSkInstancesJsonPath(string skDir)
+        {
+            return Path.Combine(skDir, "instances.json");
+        }
+
+        public bool EnsureSklauncherClosed()
+        {
+            Process[] javaProcs = Process.GetProcessesByName("javaw");
+            if (javaProcs != null && javaProcs.Length > 0)
+            {
+                throw new InvalidOperationException("Minecraft (javaw.exe) is currently running! Close Minecraft first and click Auto-Setup again.");
+            }
+            Process[] skProcs = Process.GetProcessesByName("sklauncher");
+            if (skProcs == null || skProcs.Length == 0) return false;
+
+            Report("Closing SKlauncher so settings save cleanly...", 3);
+            foreach (Process p in skProcs)
+            {
+                try { p.CloseMainWindow(); } catch { }
+            }
+            DateTime deadline = DateTime.UtcNow.AddSeconds(2.5);
+            while (DateTime.UtcNow < deadline)
+            {
+                Process[] rem = Process.GetProcessesByName("sklauncher");
+                if (rem == null || rem.Length == 0) return true;
+                Thread.Sleep(150);
+            }
+            foreach (Process p in Process.GetProcessesByName("sklauncher"))
+            {
+                try { p.Kill(); p.WaitForExit(2000); } catch { }
+            }
+            return true;
+        }
+
+        public bool TryLaunchSklauncher()
+        {
+            try
+            {
+                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string exe = Path.Combine(Path.Combine(Path.Combine(localAppData, "Programs"), "sklauncher"), "sklauncher.exe");
+                if (File.Exists(exe))
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo(exe);
+                    psi.UseShellExecute = true;
+                    Process.Start(psi);
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        public void EnsureFabricVersionJsonInstalled(Dictionary<string, object> manifest)
+        {
+            object fvObj;
+            if (manifest == null || !manifest.TryGetValue("fabric_version_json", out fvObj)) return;
+            Dictionary<string, object> fv = fvObj as Dictionary<string, object>;
+            if (fv == null) return;
+
+            string verId = GetStr(fv, "id");
+            string sha = GetStr(fv, "sha256").ToLowerInvariant();
+            List<string> urls = GetUrls(fv);
+            if (string.IsNullOrEmpty(verId) || urls.Count == 0) return;
+
+            string verDir = Path.Combine(Path.Combine(_skDir, "versions"), verId);
+            if (!Directory.Exists(verDir)) Directory.CreateDirectory(verDir);
+            string jsonPath = Path.Combine(verDir, verId + ".json");
+            if (!File.Exists(jsonPath) || (!string.IsNullOrEmpty(sha) && !string.Equals(ComputeSha256(jsonPath), sha, StringComparison.OrdinalIgnoreCase)))
+            {
+                Report("Installing Fabric Loader 0.20.1 metadata...", 6);
+                DownloadVerified(urls, sha, jsonPath);
+            }
+            string markerPath = Path.Combine(verDir, ".sklauncher");
+            if (!File.Exists(markerPath)) File.WriteAllBytes(markerPath, new byte[0]);
+        }
+
+        public string EnsureSklauncherInstanceAndHook(string selectedInstDir, string selectedId, int memMb, Dictionary<string, object> manifest, bool createNewIfNeeded, out string resolvedInstDir)
+        {
+            EnsureFabricVersionJsonInstalled(manifest);
+            resolvedInstDir = selectedInstDir;
+
+            string skPath = GetSkInstancesJsonPath(_skDir);
+            Dictionary<string, object> root;
+            if (File.Exists(skPath))
+            {
+                root = _json.Deserialize<Dictionary<string, object>>(File.ReadAllText(skPath, Encoding.UTF8));
+            }
+            else
+            {
+                if (!Directory.Exists(_skDir)) Directory.CreateDirectory(_skDir);
+                root = new Dictionary<string, object>();
+            }
+
+            ArrayList list = new ArrayList();
+            IList existingArr = root.ContainsKey("instances") ? (root["instances"] as IList) : null;
+            if (existingArr != null)
+            {
+                foreach (object o in existingArr) list.Add(o);
+            }
+
+            string normInst = string.IsNullOrEmpty(selectedInstDir) ? "" : Path.GetFullPath(selectedInstDir).TrimEnd('\\', '/');
+            Dictionary<string, object> matchedDict = null;
+            if (!createNewIfNeeded)
+            {
+                foreach (object item in list)
+                {
+                    Dictionary<string, object> d = item as Dictionary<string, object>;
+                    if (d == null) continue;
+                    string id = GetStr(d, "id");
+                    string dir = GetStr(d, "directory");
+                    if (!string.IsNullOrEmpty(selectedId) && selectedId != "__CREATE_NEW__" && id == selectedId)
+                    {
+                        matchedDict = d;
+                        break;
+                    }
+                    if (!string.IsNullOrEmpty(dir) && !string.IsNullOrEmpty(normInst))
+                    {
+                        string dNorm = Path.GetFullPath(dir).TrimEnd('\\', '/');
+                        if (string.Equals(dNorm, normInst, StringComparison.OrdinalIgnoreCase))
+                        {
+                            matchedDict = d;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            string statusMsg;
+            if (matchedDict != null)
+            {
+                string dirVal = GetStr(matchedDict, "directory");
+                if (!string.IsNullOrEmpty(dirVal)) resolvedInstDir = dirVal;
+                string loaderVer = GetStr(matchedDict, "loaderVersion");
+                if (string.IsNullOrEmpty(loaderVer) || CompareDottedVersion(loaderVer, "0.18.0") < 0)
+                {
+                    matchedDict["versionId"] = "fabric-loader-0.20.1-1.21.1";
+                    matchedDict["loaderVersion"] = "0.20.1";
+                }
+                matchedDict["customLaunchHooks"] = true;
+                matchedDict["preLaunchCommand"] = "nek0-updater.exe --auto";
+                if (GetLong(matchedDict, "memoryMax") <= 0) matchedDict["memoryMax"] = memMb;
+                IList jvmArr = matchedDict.ContainsKey("jvmArgs") ? (matchedDict["jvmArgs"] as IList) : null;
+                if (jvmArr == null || jvmArr.Count == 0)
+                {
+                    matchedDict["jvmArgs"] = new string[] { "-XX:+UseZGC", "-XX:+ZGenerational" };
+                }
+                statusMsg = string.Format("Updated SKlauncher instance '{0}' (RAM={1}MB, ZGC, pre-launch hook).", GetStr(matchedDict, "name"), GetLong(matchedDict, "memoryMax"));
+            }
+            else if (createNewIfNeeded)
+            {
+                string baseId = "nek0-vanilla-plus";
+                string newId = baseId;
+                int suffix = 2;
+                HashSet<string> usedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (object item in list)
+                {
+                    Dictionary<string, object> d = item as Dictionary<string, object>;
+                    if (d != null) usedIds.Add(GetStr(d, "id"));
+                }
+                while (usedIds.Contains(newId))
+                {
+                    newId = baseId + "-" + suffix.ToString();
+                    suffix++;
+                }
+
+                string instRoot = Path.Combine(_skDir, "instances");
+                resolvedInstDir = Path.Combine(instRoot, newId);
+                if (!Directory.Exists(resolvedInstDir)) Directory.CreateDirectory(resolvedInstDir);
+
+                Dictionary<string, object> newInst = new Dictionary<string, object>();
+                newInst["id"] = newId;
+                newInst["name"] = "nek0 Vanilla+ SMP";
+                newInst["type"] = "custom";
+                newInst["installComplete"] = true;
+                newInst["icon"] = "Grass";
+                newInst["versionId"] = "fabric-loader-0.20.1-1.21.1";
+                newInst["gameType"] = "fabric";
+                newInst["minecraftVersion"] = "1.21.1";
+                newInst["loaderVersion"] = "0.20.1";
+                newInst["directory"] = resolvedInstDir;
+                newInst["createdAt"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                newInst["playTime"] = 0;
+                newInst["sessionCount"] = 0;
+                newInst["memoryMax"] = memMb;
+                newInst["customLaunchHooks"] = true;
+                newInst["preLaunchCommand"] = "nek0-updater.exe --auto";
+                newInst["jvmArgs"] = new string[] { "-XX:+UseZGC", "-XX:+ZGenerational" };
+                list.Add(newInst);
+                statusMsg = string.Format("Auto-created SKlauncher instance 'nek0 Vanilla+ SMP' (Fabric 1.21.1 / 0.20.1, {0} MB + ZGC + hook).", memMb);
+            }
+            else
+            {
+                if (!Directory.Exists(resolvedInstDir)) Directory.CreateDirectory(resolvedInstDir);
+                return "Instance folder is outside SKlauncher instances.json; synced mods/configs without modifying SKlauncher.";
+            }
+
+            root["instances"] = list.ToArray();
+            string tmp = skPath + ".tmp";
+            File.WriteAllText(tmp, _json.Serialize(root), Utf8NoBom);
+            if (File.Exists(skPath)) File.Replace(tmp, skPath, skPath + ".bak", true);
+            else File.Move(tmp, skPath);
+            return statusMsg;
         }
 
         public string ReadConfiguredProfile(string instDir)
@@ -661,59 +1098,17 @@ namespace Nek0Updater
 
         public void InstallSelfAndConfig(string instDir, string profile)
         {
+            if (!Directory.Exists(instDir)) Directory.CreateDirectory(instDir);
             string targetExe = Path.Combine(instDir, "nek0-updater.exe");
             string selfExe = Application.ExecutablePath;
             if (!string.Equals(Path.GetFullPath(selfExe), Path.GetFullPath(targetExe), StringComparison.OrdinalIgnoreCase))
             {
                 File.Copy(selfExe, targetExe, true);
-                Report("Copied nek0-updater.exe into instance folder.", 5);
+                Report("Copied nek0-updater.exe into instance folder.", 8);
             }
             Dictionary<string, object> cfg = new Dictionary<string, object>();
             cfg["profile"] = profile;
             File.WriteAllText(Path.Combine(instDir, "nek0-config.json"), _json.Serialize(cfg), Utf8NoBom);
-        }
-
-        public string RegisterSklauncherHook(string instDir)
-        {
-            Process[] skProcs = Process.GetProcessesByName("sklauncher");
-            if (skProcs != null && skProcs.Length > 0)
-            {
-                return "NOTE: SKlauncher is currently open, so pre-launch hook was NOT written (close SKlauncher and click Install again, or set Pre-Launch Command to 'nek0-updater.exe --auto' in SKlauncher Instance Settings).";
-            }
-
-            string skPath = GetSkInstancesJsonPath();
-            if (!File.Exists(skPath)) return "SKlauncher instances.json not found; skipping hook registration.";
-
-            string raw = File.ReadAllText(skPath, Encoding.UTF8);
-            Dictionary<string, object> root = _json.Deserialize<Dictionary<string, object>>(raw);
-            IList arr = root.ContainsKey("instances") ? (root["instances"] as IList) : null;
-            if (arr == null) return "instances.json had no instances array.";
-
-            string normInst = Path.GetFullPath(instDir).TrimEnd('\\', '/');
-            bool matched = false;
-            foreach (object item in arr)
-            {
-                Dictionary<string, object> d = item as Dictionary<string, object>;
-                if (d == null) continue;
-                object dirObj;
-                if (d.TryGetValue("directory", out dirObj) && dirObj != null)
-                {
-                    string dNorm = Path.GetFullPath(dirObj.ToString()).TrimEnd('\\', '/');
-                    if (string.Equals(dNorm, normInst, StringComparison.OrdinalIgnoreCase))
-                    {
-                        d["customLaunchHooks"] = true;
-                        d["preLaunchCommand"] = "nek0-updater.exe --auto";
-                        matched = true;
-                    }
-                }
-            }
-            if (!matched) return "Instance folder not matched in SKlauncher instances.json; add Pre-Launch hook manually if needed.";
-
-            string tmp = skPath + ".tmp";
-            File.WriteAllText(tmp, _json.Serialize(root), Utf8NoBom);
-            if (File.Exists(skPath)) File.Replace(tmp, skPath, skPath + ".bak", true);
-            else File.Move(tmp, skPath);
-            return "Registered SKlauncher pre-launch hook (nek0-updater.exe --auto).";
         }
 
         public Dictionary<string, object> FetchManifest()
