@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "pack_version": "2026.12.08-2",
+  "pack_version": "2026.12.08-3",
   "minecraft": "1.21.1",
   "fabric_loader_min": "0.18.0",
   "fabric_loader_recommended": "0.20.1",
@@ -629,12 +629,12 @@
           ]
         },
         {
-          "path": "mods/lambdynamiclights-4.8.11+1.21.1.jar",
-          "sha256": "913b0358b1031828f1e060ea0ee361232dc2a1c82464f488a0a920739ce7c763",
-          "size": 2023375,
+          "path": "mods/lambdynamiclights-4.8.12+1.21.1.jar",
+          "sha256": "2f772b6be0efbd7894fb5414a285261c7af301df6ea94596720053ef4722c7bf",
+          "size": 2023379,
           "mode": "sync",
           "urls": [
-            "https://cdn.modrinth.com/data/yBW8D80W/versions/ksaGCvSu/lambdynamiclights-4.8.11%2B1.21.1.jar"
+            "https://cdn.modrinth.com/data/yBW8D80W/versions/bOIG2u1l/lambdynamiclights-4.8.12%2B1.21.1.jar"
           ]
         },
         {

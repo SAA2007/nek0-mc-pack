@@ -264,7 +264,7 @@ def build_manifest_and_endpoints(uni_ip: str) -> tuple[list[Path], Path]:
 
     manifest = {
         "schema_version": 1,
-        "pack_version": "2026.12.08-2",
+        "pack_version": "2026.12.08-3",
         "minecraft": "1.21.1",
         "fabric_loader_min": "0.18.0",
         "fabric_loader_recommended": "0.20.1",
